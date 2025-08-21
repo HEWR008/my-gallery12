@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ku">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>گالەری ئەسرینە</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+      color: #333;
+      text-align: center;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .welcome {
+      font-size: 2em;
+      color: #fff;
+      margin-bottom: 30px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+      background: linear-gradient(90deg, #ff9a9e, #fad0c4);
+      padding: 15px 25px;
+      border-radius: 20px;
+      display: inline-block;
+      animation: fadeIn 2s ease-in-out;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 10px;
+    }
+
+    #imageContainer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .image-box {
+      position: relative;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .image-box img {
+      width: 200px;
+      border-radius: 10px;
+    }
+
+    .delete-icon {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: red;
+      color: white;
+      border-radius: 50%;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .save-btn {
+      margin-top: 10px;
+      background: green;
+      color: white;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    #gallery { display: none; }
+    #error { color: red; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="welcome">بەخێربێیت ئەسرینە خانم 🌸</h1>
+
+  <div id="login">
+    <h2>تکایە پاسوۆرد بنووسە ئەسرین گیان</h2>
+    <input type="password" id="passwordInput" placeholder="پاسوورد..." />
+    <button onclick="checkPassword()">چوونە ژوورەوە</button>
+    <p id="error"></p>
+  </div>
+
+  <div id="gallery">
+    <h2>📷 گالەری وێنەکان</h2>
+    <input type="file" id="imageInput" accept="image/*" />
+    <div id="imageContainer"></div>
+  </div>
+
+  <script>
+    const correctPassword = "1234";
+
+    function checkPassword() {
+      const userInput = document.getElementById("passwordInput").value;
+      if (userInput === correctPassword) {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("gallery").style.display = "block";
+        loadSavedImages();
+      } else {
+        document.getElementById("error").textContent = "پاسووردەکە هەڵەیە!";
+      }
+    }
+
+    const imageInput = document.getElementById("imageInput");
+    const imageContainer = document.getElementById("imageContainer");
+
+    imageInput.addEventListener("change", function () {
+      const file = this.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const src = e.target.result;
+          addImageToGallery(src, false); // نوێ ـ سەیڤ نەکراوە
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    function addImageToGallery(src, saved = true) {
+      const imageBox = document.createElement("div");
+      imageBox.classList.add("image-box");
+
+      const img = document.createElement("img");
+      img.src = src;
+
+      const deleteIcon = document.createElement("span");
+      deleteIcon.classList.add("delete-icon");
+      deleteIcon.innerHTML = "🗑️";
+      deleteIcon.onclick = function () {
+        imageBox.remove();
+        removeImage(src);
+      };
+
+      imageBox.appendChild(img);
+      imageBox.appendChild(deleteIcon);
+
+      if (!saved) {
+        const saveBtn = document.createElement("button");
+        saveBtn.textContent = "💾 سەیڤ";
+        saveBtn.classList.add("save-btn");
+        saveBtn.onclick = function () {
+          saveImage(src);
+          saveBtn.remove(); // لابردنی دوگمەکە دوای سەیڤ
+        };
+        imageBox.appendChild(saveBtn);
+      }
+
+      imageContainer.appendChild(imageBox);
+    }
+
+    function saveImage(src) {
+      const savedImages = JSON.parse(localStorage.getItem("savedImages")) || [];
+      if (!savedImages.includes(src)) {
+        savedImages.push(src);
+        localStorage.setItem("savedImages", JSON.stringify(savedImages));
+      }
+    }
+
+    function removeImage(src) {
+      let savedImages = JSON.parse(localStorage.getItem("savedImages")) || [];
+      savedImages = savedImages.filter(item => item !== src);
+      localStorage.setItem("savedImages", JSON.stringify(savedImages));
+    }
+
+    function loadSavedImages() {
+      const savedImages = JSON.parse(localStorage.getItem("savedImages")) || [];
+      savedImages.forEach((src) => addImageToGallery(src, true));
+    }
+  </script>
+
+</body>
+</html>
